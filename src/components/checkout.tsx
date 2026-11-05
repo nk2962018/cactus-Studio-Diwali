@@ -24,7 +24,7 @@ export function Checkout() {
     const invalid = validateDelivery(details);
     if (invalid) { setError(invalid); return; }
     try {
-      const message = orderMessage(details, lines);
+      const message = orderMessage(details, lines, window.location.origin);
       window.open(whatsappUrl(message), "_blank", "noopener,noreferrer");
       setOpened(true);
     } catch (issue) { setError(issue instanceof Error ? issue.message : "Please check your details and order quantities."); }

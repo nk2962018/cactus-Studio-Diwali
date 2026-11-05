@@ -77,7 +77,7 @@ em { font-weight: 400; }
 .section-heading h2 { font-size: 40px; margin-top: 10px; }
 .section-heading h2 em { color: #768168; }
 .section-aside { font-size: 10px; text-align: right; line-height: 1.8; color: var(--muted); }
-.category-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 19px; }
+.category-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 19px; }
 .category-tile { min-width: 0; }
 .category-image { position: relative; aspect-ratio: 1 / 1.05; background: #e5e9dd; overflow: hidden; }
 .category-image img { transition: transform .5s ease; }

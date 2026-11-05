@@ -1,6 +1,6 @@
 export type VariantOption = { value: string; label: string; adjustment: number };
 export type Variant = { id: string; label: string; options: VariantOption[] };
-export type Category = "Plants" | "Candles" | "Tealights" | "DIY / Trinkets" | "Idols" ;
+export type Category = "Plants" | "Candles" | "Tealights" | "Urli Candles" | "DIY / Trinkets" | "Idols" ;
 export type ProductType = "plant" | "candle" | "tealight" | "diy" | "idol" | "gift";
 export type PricingType = "fixed" | "collection" | "contact";
 export type Product = {
@@ -28,6 +28,7 @@ export type Product = {
   featured?: boolean;
   customizable?: boolean;
   imagePosition?: string;
+  priceUnit?: string;
 };
 export type Selection = Record<string, string>;
 export type CartLine = {
@@ -40,6 +41,8 @@ export type CartLine = {
   unitPrice: number;
   totalPrice: number | null;
   pricingType: PricingType;
+  category?: Category;
+  priceUnit?: string;
   collectionSize?: number;
   bulkOnly: boolean;
   minimumQuantity: number;
@@ -89,7 +92,7 @@ export function makeLine(product: Product, selection: Selection, quantity: numbe
   const collectionSize = product.pricingType === "collection" ? collectionSizeFor(quantity) : undefined;
   const unitPrice = product.pricingType === "fixed" ? priceFor(product, variants) : 0;
   const totalPrice = product.pricingType === "fixed" ? unitPrice * quantity : product.pricingType === "collection" && collectionSize === quantity ? product.collectionPrices?.[collectionSize] ?? null : null;
-  return { key: JSON.stringify([product.id, Object.entries(variants).sort(), note, collectionSize]), productId: product.id, name: product.name, variants, variantLabels, quantity, unitPrice, totalPrice, pricingType: product.pricingType, collectionSize, bulkOnly: !!product.bulkOnly, minimumQuantity: product.minimumQuantity ?? 1, image: product.cartImage ?? product.images[0] ?? "", customization: note };
+  return { key: JSON.stringify([product.id, Object.entries(variants).sort(), note, collectionSize]), productId: product.id, name: product.name, variants, variantLabels, quantity, unitPrice, totalPrice, pricingType: product.pricingType, category: product.category, priceUnit: product.priceUnit ?? (product.category === "Tealights" ? "piece" : undefined), collectionSize, bulkOnly: !!product.bulkOnly, minimumQuantity: product.minimumQuantity ?? 1, image: product.cartImage ?? product.images[0] ?? "", customization: note };
 }
 export function addLine(lines: CartLine[], incoming: CartLine): CartLine[] {
   const existing = lines.find(line => line.key === incoming.key);
@@ -110,7 +113,7 @@ export function validateDelivery(details: DeliveryDetails): string | null {
   if (details.pincode && !/^[1-9]\d{5}$/.test(details.pincode)) return "Please enter a valid six-digit Indian pincode.";
   return null;
 }
-export function orderMessage(details: DeliveryDetails, lines: CartLine[]): string {
+export function orderMessage(details: DeliveryDetails, lines: CartLine[], siteUrl = ""): string {
   const error = validateDelivery(details);
   if (error) throw new Error(error);
   if (!lines.length) throw new Error("Your bag is empty.");
@@ -119,7 +122,7 @@ export function orderMessage(details: DeliveryDetails, lines: CartLine[]): strin
     if (line.pricingType === "collection" && (!line.collectionSize || ![6, 12].includes(line.collectionSize) || line.quantity < line.collectionSize || line.quantity % line.collectionSize !== 0)) throw new Error("Choose one of the available product collections.");
   }
   const bulkOrder = lines.some(line => line.bulkOnly || line.quantity >= 50);
-  const orderLines = lines.flatMap((line, index) => ["", `${index + 1}. ${line.name}`, ...Object.entries(line.variantLabels).map(([label, value]) => `${label}: ${value}`), ...(line.collectionSize ? [`Collection: Set of ${line.collectionSize}`] : []), ...(line.customization ? [`Customization: ${line.customization}`] : []), `Quantity: ${line.quantity} pieces${line.pricingType === "collection" && line.collectionSize && line.quantity > line.collectionSize ? ` (${line.quantity / line.collectionSize} sets)` : ""}`, `Price: ${line.totalPrice === null ? "To be confirmed on WhatsApp" : money(line.totalPrice)}`]);
+  const orderLines = lines.flatMap((line, index) => ["", `${index + 1}. ${line.name}`, ...Object.entries(line.variantLabels).map(([label, value]) => `${label}: ${value}`), ...(line.collectionSize ? [`Collection: Set of ${line.collectionSize}`] : []), ...(line.customization ? [`Customization: ${line.customization}`] : []), `Quantity: ${line.quantity} ${line.priceUnit === "set" ? line.quantity === 1 ? "set" : "sets" : "pieces"}${line.pricingType === "collection" && line.collectionSize && line.quantity > line.collectionSize ? ` (${line.quantity / line.collectionSize} sets)` : ""}`, ...(line.priceUnit && line.pricingType === "fixed" ? [`Unit price: ${money(line.unitPrice)} / ${line.priceUnit}`] : []), `${line.priceUnit && line.pricingType === "fixed" ? "Total" : "Price"}: ${line.totalPrice === null ? "To be confirmed on WhatsApp" : money(line.totalPrice)}`, ...(siteUrl ? [`Link: ${siteUrl.replace(/\/$/, "")}/products/${encodeURIComponent(line.productId)}`] : [])]);
   return ["Hello Cactus Studio,", "", "I would like to place an order.", "", "Customer Details:", `Name: ${details.name.trim()}`, `Phone: ${normalizeIndianPhone(details.phone)}`, ...(details.email ? [`Email: ${details.email.trim()}`] : []), "", "Delivery Address:", details.address.trim(), ...(details.address2 ? [details.address2.trim()] : []), ...(details.landmark ? [`Landmark: ${details.landmark.trim()}`] : []), ...(details.pincode ? [`Pincode: ${details.pincode}`] : []), ...(details.instructions ? [`Special instructions: ${details.instructions.trim()}`] : []), "", "Order:", ...orderLines, "", `Order Type: ${bulkOrder ? "Bulk" : "Regular"}`, ...(cartTotal(lines) > 0 ? [`Priced items subtotal: ${money(cartTotal(lines))}`] : []), ...(hasContactPricing(lines) ? ["Bulk pricing will be shared on WhatsApp."] : []), ...(bulkOrder ? ["", "Bulk Order Payment Terms: A 40% security amount is required to confirm and process bulk orders. The remaining 60% is payable after delivery. Final pricing, delivery timelines and payment details will be confirmed with Cactus Studio before the order is processed."] : []), "", "Please confirm availability, pricing and delivery details.", "Thank you."].join("\n");
 }
-export const whatsappUrl = (message: string) => `https://wa.me/919966998768?text=${encodeURIComponent(message)}`;
+export const whatsappUrl = (message: string) => `https://wa.me/918217015503?text=${encodeURIComponent(message)}`;

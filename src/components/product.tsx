@@ -91,7 +91,7 @@ export function ProductCard({ product, potSize }: { product: Product; potSize?: 
     <Link href={href} className="catalogue-card-image" aria-label={`View ${product.name}`}><ProductVisual product={product} /></Link>
     <div className="catalogue-card-info"><h3><Link href={href}>{product.name}</Link></h3><p>{product.description}</p>
       {product.bulkOnly && <p className="card-order-note">Available sizes: {product.availableSizes?.join(", ")}<br /><strong>Plants are available exclusively for bulk orders.</strong><br />Minimum order: {product.minimumQuantity ?? 50} plants</p>}
-      {!product.bulkOnly && product.pricingType === "fixed" && <p className="card-price">{productPriceLabel(product, selection, quantity)}</p>}
+      {!product.bulkOnly && product.pricingType === "fixed" && <p className="card-price">{product.priceUnit || product.category === "Tealights" ? `Price: ${productPriceLabel(product, selection, quantity)} / ${product.priceUnit ?? "piece"}` : productPriceLabel(product, selection, quantity)}</p>}
       {product.variants.map(variant => <VariantSelector key={variant.id} variant={{ ...variant, id: `${product.id}-card-${variant.id}` }} value={selection[variant.id]} onChange={value => setSelection(current => ({ ...current, [variant.id]: value }))} />)}
       {product.pricingType === "collection" && <CollectionQuantityPicker product={product} value={collectionOption} onSelect={setCollectionOption} onQuantityChange={setQuantity} />}
       {product.pricingType === "collection" && <CollectionSelectionSummary product={product} quantity={quantity} />}

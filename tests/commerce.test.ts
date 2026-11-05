@@ -2,8 +2,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { addLine, cartTotal, defaults, hasContactPricing, makeLine, normalizeIndianPhone, orderMessage, priceFor, validOrderQuantity, validateDelivery, whatsappUrl, type Product } from "../src/lib/commerce";
 
-const product: Product = { id: "gift", name: "Gift Box", productType: "gift", pricingType: "fixed", description: "Thoughtful gift", detail: "", images: [], available: true, basePrice: 299, variants: [{ id: "size", label: "Size", options: [{ value: "2", label: "Small", adjustment: 0 }, { value: "3", label: "Medium", adjustment: 200 }, { value: "4", label: "Large", adjustment: 400 }] }] };
-const delivery = { name: "Nisha", phone: "9876543210", email: "nisha@example.com", address: "12 Garden Road, Pune" , landmark: "", pincode: "411001", instructions: "" };
+const product: Product = {
+  id: "gift", name: "Gift Box", productType: "gift", pricingType: "fixed", description: "Thoughtful gift", detail: "", images: [], available: true, basePrice: 299, variants: [{ id: "size", label: "Size", options: [{ value: "2", label: "Small", adjustment: 0 }, { value: "3", label: "Medium", adjustment: 200 }, { value: "4", label: "Large", adjustment: 400 }] }],
+  category: "Plants"
+};
+const delivery = { name: "Cactus Studio", phone: "9876543210", email: "nisha@example.com", address: "Bangalore" , landmark: "", pincode: "", instructions: "" };
 test("variant prices and defaults are derived from catalogue", () => {
   assert.deepEqual(defaults(product), { size: "2" });
   assert.equal(priceFor(product, { size: "3" }), 499);
@@ -27,7 +30,7 @@ test("order includes variants, quantities, delivery, prices and encoded business
   assert.match(message, /998/);
   assert.match(message, /nisha@example.com/);
   assert.match(message, /123 Example Street\nBangalore\nKarnataka\n560001/);
-  assert.ok(whatsappUrl(message).startsWith("https://wa.me/919966998768?text="));
+  assert.ok(whatsappUrl(message).startsWith("https://wa.me/918217015503?text="));
   assert.throws(() => orderMessage(delivery, []));
 });
 test("delivery validation rejects incomplete and invalid fields", () => {

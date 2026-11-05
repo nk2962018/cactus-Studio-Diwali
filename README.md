@@ -25,7 +25,7 @@ The included catalogue/prices are initial sample merchandising data and need bus
 
 Browse -> choose variants and quantities -> add to order basket -> enter name, Indian phone and delivery address -> review -> WhatsApp -> personal confirmation from the studio.
 
-WhatsApp messages are generated at click time for `+91 9966998768`. They include customer details, variants, quantities, known collection prices, contact-pricing notices, and bulk payment terms when applicable. No payment is collected. A WhatsApp handoff is not an order confirmation, and the basket remains available after the handoff.
+WhatsApp messages are generated at click time for `+91 8217015503`. They include customer details, variants, quantities, known collection prices, contact-pricing notices, and bulk payment terms when applicable. No payment is collected. A WhatsApp handoff is not an order confirmation, and the basket remains available after the handoff.
 
 `src/lib/commerce.ts` owns pricing, quantity validation, cart identity and WhatsApp message formatting. `src/components` contains reusable Header, ProductCard, ProductDetail, VariantSelector, QuantitySelector, Cart, CartItem, OrderSummary and guest WhatsApp order form components.
 
